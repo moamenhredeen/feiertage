@@ -38,7 +38,7 @@
 	const savedRegion = localStorage.getItem('region') ?? 'BW';
 
 	let { region, year, month } = $state(readUrl()); // month: 0 = Januar
-	let hoveredDate = $state('');
+	let highlightedDate = $state('');
 	let theme = $state(document.documentElement.dataset.theme); // set in app.html
 
 	let emptyDays = $derived((new Date(year, month, 1).getDay() + 6) % 7);
@@ -202,7 +202,7 @@
 					<a
 						class={[
 							'flex aspect-square items-center justify-center text-2xl font-extralight text-feiertag sm:text-4xl lg:aspect-6/5',
-							feiertag.date === hoveredDate ? 'bg-rail' : 'bg-page',
+							feiertag.date === highlightedDate ? 'bg-rail' : 'bg-page',
 							isWeekend && 'weekend',
 							isToday && 'ring-1 ring-bright ring-inset'
 						]}
@@ -210,21 +210,23 @@
 						href={wikipedia[feiertag.name]}
 						target="_blank"
 						aria-label="{day}. {months[month]}: {feiertag.title}"
-						onpointerenter={() => (hoveredDate = feiertag.date)}
-						onpointerleave={() => (hoveredDate = '')}>{day}</a
+						onpointerenter={() => (highlightedDate = feiertag.date)}
+						onpointerleave={() => (highlightedDate = '')}
+						onfocus={() => (highlightedDate = feiertag.date)}
+						onblur={() => (highlightedDate = '')}>{day}</a
 					>
 				{:else if brueckentag}
 					<span
 						class={[
 							'flex aspect-square items-center justify-center text-2xl font-extralight underline decoration-feiertag decoration-1 underline-offset-8 sm:text-4xl lg:aspect-6/5',
-							brueckentag.date === hoveredDate ? 'bg-rail' : 'bg-page',
+							brueckentag.date === highlightedDate ? 'bg-rail' : 'bg-page',
 							isToday && 'ring-1 ring-bright ring-inset'
 						]}
 						aria-current={isToday ? 'date' : undefined}
 						title="Brückentag"
 						role="note"
-						onpointerenter={() => (hoveredDate = brueckentag.date)}
-						onpointerleave={() => (hoveredDate = '')}>{day}</span
+						onpointerenter={() => (highlightedDate = brueckentag.date)}
+						onpointerleave={() => (highlightedDate = '')}>{day}</span
 					>
 				{:else}
 					<span
@@ -307,11 +309,13 @@
 				{#each feiertage as feiertag (feiertag.name)}
 					<li>
 						<a
-							class="block p-2 {feiertag.date === hoveredDate ? 'bg-rail' : ''}"
+							class="block p-2 {feiertag.date === highlightedDate ? 'bg-rail' : ''}"
 							href={wikipedia[feiertag.name]}
 							target="_blank"
-							onpointerenter={() => (hoveredDate = feiertag.date)}
-							onpointerleave={() => (hoveredDate = '')}
+							onpointerenter={() => (highlightedDate = feiertag.date)}
+							onpointerleave={() => (highlightedDate = '')}
+							onfocus={() => (highlightedDate = feiertag.date)}
+							onblur={() => (highlightedDate = '')}
 						>
 							<span class="flex justify-between text-sm">
 								{getDay(feiertag.date)}. {getWeekday(feiertag.date)}
@@ -329,9 +333,9 @@
 				<ul>
 					{#each brueckentage as { date, freeDays } (date)}
 						<li
-							class="p-2 {date === hoveredDate ? 'bg-rail' : ''}"
-							onpointerenter={() => (hoveredDate = date)}
-							onpointerleave={() => (hoveredDate = '')}
+							class="p-2 {date === highlightedDate ? 'bg-rail' : ''}"
+							onpointerenter={() => (highlightedDate = date)}
+							onpointerleave={() => (highlightedDate = '')}
 						>
 							<span class="block text-sm">{getDay(date)}. {getWeekday(date)}</span>
 							<span class="text-lg/6 text-bright">{freeDays} Tage frei</span>
