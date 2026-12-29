@@ -27,7 +27,7 @@ npm run preview  # preview the built site
 | File | Purpose |
 | --- | --- |
 | `src/routes/+page.svelte` | The whole page: calendar, months, holiday list and tile map |
-| `src/routes/layout.css` | Colors of both themes and the page-wide grid lines |
+| `src/routes/layout.css` | Colors of both themes |
 | `src/lib/feiertage.js` | Holidays for a year and Bundesland |
 | `src/lib/wikipedia.js` | Wikipedia link for each holiday |
 

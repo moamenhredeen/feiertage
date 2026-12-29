@@ -11,7 +11,7 @@
 	--color-line: #262a2a;
 	--color-rail: #333737;
 	--color-feiertag: #ffcc00; /* gold of the German flag */
-	--color-hatch: #c7cccb0f;
+	--color-stripe: #c7cccb14;
 }
 
 html[data-theme='light'] {
@@ -23,7 +23,7 @@ html[data-theme='light'] {
 	--color-line: #dde0df;
 	--color-rail: #d0d4d3;
 	--color-feiertag: #b3261e;
-	--color-hatch: #10141412;
+	--color-stripe: #10141414;
 }
 
 html {
@@ -33,13 +33,11 @@ html {
 	font-family: var(--font-mono);
 }
 
-/* Diagonal stripes in the page margins. */
-.hatch {
-	background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--color-hatch) 6px 7px);
-}
-
-/* Lines above and below an element that run across the whole page. */
-.rule {
-	border-block: 1px solid transparent;
-	border-image: conic-gradient(var(--color-line) 0 0) 1 / 1px 0 / 0 100vw;
+/* Diagonal stripes for Samstag and Sonntag. */
+.weekend {
+	background-image: repeating-linear-gradient(
+		-45deg,
+		transparent 0 6px,
+		var(--color-stripe) 6px 7px
+	);
 }
