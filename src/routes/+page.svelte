@@ -1,5 +1,5 @@
 <script>
-	import { getFeiertage } from '#lib/feiertage.js';
+	import { getBrueckentage, getFeiertage } from '#lib/feiertage.js';
 	import { wikipedia } from '#lib/wikipedia.js';
 
 	const months = [
@@ -47,6 +47,10 @@
 	let regionName = $derived(regions.find(({ code }) => code === region)?.name ?? 'Stadt Augsburg');
 	let yearFeiertage = $derived(getFeiertage(year, region));
 	let feiertage = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === month));
+
+	let brueckentage = $derived(
+		getBrueckentage(year, region).filter(({ date }) => getMonth(date) === month)
+	);
 
 	let nextFeiertag = $derived.by(() => {
 		const now = new Date();
@@ -163,6 +167,7 @@
 					day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
 				)}
 				{const feiertag = $derived(feiertage.find(({ date }) => getDay(date) === day))}
+				{const brueckentag = $derived(brueckentage.find(({ date }) => getDay(date) === day))}
 				{#if feiertag}
 					<a
 						class={[
@@ -177,6 +182,19 @@
 						aria-label="{day}. {months[month]}: {feiertag.title}"
 						onpointerenter={() => (hoveredDate = feiertag.date)}
 						onpointerleave={() => (hoveredDate = '')}>{day}</a
+					>
+				{:else if brueckentag}
+					<span
+						class={[
+							'flex aspect-square items-center justify-center text-2xl font-extralight underline decoration-feiertag decoration-1 underline-offset-8 sm:text-4xl lg:aspect-6/5',
+							brueckentag.date === hoveredDate ? 'bg-rail' : 'bg-page',
+							isToday && 'ring-1 ring-bright ring-inset'
+						]}
+						aria-current={isToday ? 'date' : undefined}
+						title="Brückentag"
+						role="note"
+						onpointerenter={() => (hoveredDate = brueckentag.date)}
+						onpointerleave={() => (hoveredDate = '')}>{day}</span
 					>
 				{:else}
 					<span
@@ -276,6 +294,21 @@
 					<li class="p-2">Keine Feiertage</li>
 				{/each}
 			</ul>
+			{#if brueckentage.length > 0}
+				<h2 class="mt-4 p-2 text-sm text-muted">Brückentage</h2>
+				<ul>
+					{#each brueckentage as { date, freeDays } (date)}
+						<li
+							class="p-2 {date === hoveredDate ? 'bg-rail' : ''}"
+							onpointerenter={() => (hoveredDate = date)}
+							onpointerleave={() => (hoveredDate = '')}
+						>
+							<span class="block text-sm">{getDay(date)}. {getWeekday(date)}</span>
+							<span class="text-lg/6 text-bright">{freeDays} Tage frei</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</div>
 
 		<!-- Sits in the right margin on wide screens, below the calendar on small ones. -->

@@ -5,6 +5,7 @@ A monthly calendar of the public holidays in Germany, for every Bundesland.
 - Pick a Bundesland on a small tile map of Germany. The city of Augsburg has its own entry because of the Friedensfest.
 - See how many holidays each Bundesland has, and which months have any.
 - Jump to the current month or to the next holiday.
+- Find Brückentage: workdays between two free days, with the length of the break you get.
 - Click a holiday to read about it on the German Wikipedia.
 - Light and dark theme. The first visit follows the system setting.
 - Use the left and right arrow keys to change the month.
@@ -29,7 +30,7 @@ npm run preview  # preview the built site
 | --- | --- |
 | `src/routes/+page.svelte` | The whole page: calendar, months, holiday list and tile map |
 | `src/routes/layout.css` | Colors of both themes |
-| `src/lib/feiertage.js` | Holidays for a year and Bundesland |
+| `src/lib/feiertage.js` | Holidays and Brückentage for a year and Bundesland |
 | `src/lib/wikipedia.js` | Wikipedia link for each holiday |
 
 Built with [SvelteKit](https://svelte.dev/docs/kit), [Tailwind CSS](https://tailwindcss.com) and [feiertagejs](https://github.com/sfakir/feiertagejs).
