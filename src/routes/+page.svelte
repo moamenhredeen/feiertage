@@ -163,14 +163,22 @@
 				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line disabled:cursor-default disabled:text-rail disabled:hover:bg-page"
 				aria-label="Vorheriges Jahr"
 				disabled={year === firstYear}
-				onclick={() => year--}>←</button
+				onclick={() => year--}
 			>
+				<svg class="mx-auto size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+					<path d="M12.5 4 6.5 10l6 6" stroke-width="1.5" />
+				</svg>
+			</button>
 			<span class="col-span-4 bg-page py-2 text-bright">{year}</span>
 			<button
 				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line"
 				aria-label="Nächstes Jahr"
-				onclick={() => year++}>→</button
+				onclick={() => year++}
 			>
+				<svg class="mx-auto size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+					<path d="M7.5 4l6 6-6 6" stroke-width="1.5" />
+				</svg>
+			</button>
 			<button
 				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line"
 				aria-label={theme === 'light' ? 'Dunkles Design' : 'Helles Design'}
