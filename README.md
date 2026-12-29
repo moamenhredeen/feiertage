@@ -1,54 +1,48 @@
-# sv
+# Feiertage in Deutschland
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A monthly calendar of the public holidays in Germany, for every Bundesland.
 
-## Creating a project
+- Pick a Bundesland on a small tile map of Germany. The city of Augsburg has its own entry because of the Friedensfest.
+- See how many holidays each Bundesland and each month has.
+- Click a holiday to read about it on the German Wikipedia.
+- Light and dark theme. The first visit follows the system setting.
+- Use the left and right arrow keys to change the month.
 
-If you're seeing this, you've probably already done this step. Congrats!
+There is no backend and no API. The holidays are calculated in the browser.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Development
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.12.1 create --template minimal --types jsdoc --add tailwindcss="plugins:none" sveltekit-adapter="adapter:static" --install npm feiertage
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
+Requires Node.js 22.17 or newer.
 
 ```sh
-npx sv add
+npm install
+npm run dev      # start the development server
+npm run check    # type check
+npm run build    # build the static site into build/
+npm run preview  # preview the built site
 ```
 
-For example, to add Tailwind CSS:
+## Project structure
 
-```sh
-npx sv add tailwindcss
-```
+| File | Purpose |
+| --- | --- |
+| `src/routes/+page.svelte` | The whole page: calendar, months, holiday list and tile map |
+| `src/routes/layout.css` | Colors of both themes and the page-wide grid lines |
+| `src/lib/feiertage.js` | Holidays for a year and Bundesland |
+| `src/lib/wikipedia.js` | Wikipedia link for each holiday |
 
-## Developing
+Built with [SvelteKit](https://svelte.dev/docs/kit), [Tailwind CSS](https://tailwindcss.com) and [feiertagejs](https://github.com/sfakir/feiertagejs).
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## About the data
 
-```sh
-npm run dev
+The dates come from `feiertagejs`. Some details to know:
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+- **Berlin:** the one-off holidays on 8 May 2020, 8 May 2025 and 17 June 2028 are missing in `feiertagejs`, so they are added in `src/lib/feiertage.js`.
+- **Bayern:** Mariä Himmelfahrt (15 August) is shown for the whole state, but it is only a holiday in municipalities with a mostly Catholic population.
+- **Sachsen and Thüringen:** Fronleichnam is only a holiday in some municipalities and is not shown.
+- **Brandenburg:** Ostersonntag and Pfingstsonntag are official holidays and are counted.
+- The calendar starts in 2017, because the rules for earlier years are not fully covered.
 
-## Building
+## Deployment
 
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
+Every push to `main` builds the site and deploys it to GitHub Pages, see `.github/workflows/deploy.yml`. In the repository settings, **Pages → Source** must be set to **GitHub Actions**.
