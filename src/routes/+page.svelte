@@ -1,2 +1,243 @@
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<script>
+	import { getFeiertage } from '#lib/feiertage.js';
+	import { wikipedia } from '#lib/wikipedia.js';
+
+	const months = [
+		'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+		'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+	];
+	const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+	// Position on the tile map, roughly where each Bundesland is in Germany.
+	/** @type {{ code: import('feiertagejs').Region, name: string, row: number, column: number }[]} */
+	const regions = [
+		{ code: 'SH', name: 'Schleswig-Holstein', row: 1, column: 3 },
+		{ code: 'MV', name: 'Mecklenburg-Vorpommern', row: 1, column: 4 },
+		{ code: 'HB', name: 'Bremen', row: 2, column: 2 },
+		{ code: 'HH', name: 'Hamburg', row: 2, column: 3 },
+		{ code: 'BE', name: 'Berlin', row: 2, column: 4 },
+		{ code: 'BB', name: 'Brandenburg', row: 2, column: 5 },
+		{ code: 'NW', name: 'Nordrhein-Westfalen', row: 3, column: 1 },
+		{ code: 'NI', name: 'Niedersachsen', row: 3, column: 2 },
+		{ code: 'ST', name: 'Sachsen-Anhalt', row: 3, column: 3 },
+		{ code: 'SN', name: 'Sachsen', row: 3, column: 4 },
+		{ code: 'RP', name: 'Rheinland-Pfalz', row: 4, column: 1 },
+		{ code: 'HE', name: 'Hessen', row: 4, column: 2 },
+		{ code: 'TH', name: 'Thüringen', row: 4, column: 3 },
+		{ code: 'SL', name: 'Saarland', row: 5, column: 1 },
+		{ code: 'BW', name: 'Baden-Württemberg', row: 5, column: 2 },
+		{ code: 'BY', name: 'Bayern', row: 5, column: 3 }
+	];
+
+	// Rules for earlier years are not fully covered.
+	const firstYear = 2017;
+
+	let region = $state(
+		/** @type {import('feiertagejs').Region} */ (localStorage.getItem('region') ?? 'BW')
+	);
+	let year = $state(new Date().getFullYear());
+	let month = $state(new Date().getMonth()); // 0 = Januar
+	let hoveredDate = $state('');
+
+	let emptyDays = $derived((new Date(year, month, 1).getDay() + 6) % 7);
+	let daysInMonth = $derived(new Date(year, month + 1, 0).getDate());
+	let yearFeiertage = $derived(getFeiertage(year, region));
+	let feiertage = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === month));
+
+	$effect(() => localStorage.setItem('region', region));
+
+	/** @param {string} date */
+	function getMonth(date) {
+		return Number(date.slice(5, 7)) - 1;
+	}
+
+	/** @param {string} date */
+	function getDay(date) {
+		return Number(date.slice(8, 10));
+	}
+
+	/** @param {string} date */
+	function getWeekday(date) {
+		return new Date(`${date}T12:00`).toLocaleDateString('de-DE', { weekday: 'long' });
+	}
+
+	function previousMonth() {
+		if (month === 0) {
+			if (year === firstYear) return;
+			month = 11;
+			year--;
+		} else {
+			month--;
+		}
+	}
+
+	function nextMonth() {
+		if (month === 11) {
+			month = 0;
+			year++;
+		} else {
+			month++;
+		}
+	}
+
+	function goToToday() {
+		year = new Date().getFullYear();
+		month = new Date().getMonth();
+	}
+
+	/** @param {KeyboardEvent} event */
+	function handleKeydown(event) {
+		// Alt + arrow is "back" and "forward" in the browser.
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (event.key === 'ArrowLeft') previousMonth();
+		if (event.key === 'ArrowRight') nextMonth();
+	}
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+<svelte:head>
+	<title>Feiertage {months[month]} {year}</title>
+</svelte:head>
+
+<div class="hatch overflow-x-clip">
+	<main
+		class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 border-x border-rail bg-page py-4"
+	>
+		<h1 class="rule px-4 py-2 text-center text-3xl font-extralight text-bright sm:text-5xl">
+			Feiertage in Deutschland
+		</h1>
+
+		<div class="relative flex flex-col gap-6">
+			<!-- Always 6 weeks, so the calendar keeps its size in every month. -->
+			<div class="rule grid grid-cols-7 gap-px bg-line">
+				{#each weekdays as weekday (weekday)}
+					<span class="bg-page p-2 text-center text-sm text-muted">{weekday}</span>
+				{/each}
+				{#each { length: 42 }, index}
+					{const day = $derived(index - emptyDays + 1)}
+					{const feiertag = $derived(feiertage.find(({ date }) => getDay(date) === day))}
+					{#if feiertag}
+						<a
+							class="flex aspect-square items-center justify-center text-2xl font-extralight text-feiertag sm:text-4xl lg:aspect-6/5 {feiertag.date ===
+							hoveredDate
+								? 'bg-rail'
+								: 'bg-page'}"
+							href={wikipedia[feiertag.name]}
+							target="_blank"
+							aria-label="{day}. {months[month]}: {feiertag.title}"
+							onpointerenter={() => (hoveredDate = feiertag.date)}
+							onpointerleave={() => (hoveredDate = '')}>{day}</a
+						>
+					{:else}
+						<span
+							class="flex aspect-square items-center justify-center bg-page text-2xl font-extralight sm:text-4xl lg:aspect-6/5"
+						>
+							{day >= 1 && day <= daysInMonth ? day : ''}
+						</span>
+					{/if}
+				{/each}
+			</div>
+
+			<div class="rule grid grid-cols-12 gap-px bg-line text-center">
+				<button class="col-span-2 cursor-pointer bg-page py-2 hover:bg-rail" onclick={goToToday}>
+					Heute
+				</button>
+				<button
+					class="col-span-2 cursor-pointer bg-page py-2 hover:bg-rail disabled:cursor-default disabled:text-rail disabled:hover:bg-page"
+					aria-label="Vorheriges Jahr"
+					disabled={year === firstYear}
+					onclick={() => year--}>←</button
+				>
+				<span class="col-span-4 bg-page py-2 text-bright" aria-live="polite">{year}</span>
+				<button
+					class="col-span-2 cursor-pointer bg-page py-2 hover:bg-rail"
+					aria-label="Nächstes Jahr"
+					onclick={() => year++}>→</button
+				>
+				<span class="col-span-2 bg-page"></span>
+
+				{#each months as monthName, index (monthName)}
+					{const count = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === index).length)}
+					<button
+						class="group col-span-2 cursor-pointer bg-page py-1.5 hover:bg-rail aria-pressed:bg-bright aria-pressed:text-page sm:col-span-1"
+						aria-label="{monthName}, Feiertage: {count}"
+						aria-pressed={index === month}
+						onclick={() => (month = index)}
+					>
+						{monthName.slice(0, 3)}
+						<span class="block h-5 text-sm text-feiertag group-aria-pressed:text-page">{count || ''}</span>
+					</button>
+				{/each}
+			</div>
+
+			<!-- Sits in the left margin on wide screens, below the months on small ones. -->
+			<div
+				class="border-y border-line bg-page lg:absolute lg:top-0 lg:right-full lg:mr-px lg:w-43 lg:border lg:border-r-0 lg:border-rail xl:w-64"
+			>
+				<h2 class="p-2 text-sm text-muted">Feiertage im {months[month]}</h2>
+				<ul>
+					{#each feiertage as feiertag (feiertag.name)}
+						<li class="border-t border-line">
+							<a
+								class="block p-2 {feiertag.date === hoveredDate ? 'bg-rail' : ''}"
+								href={wikipedia[feiertag.name]}
+								target="_blank"
+								onpointerenter={() => (hoveredDate = feiertag.date)}
+								onpointerleave={() => (hoveredDate = '')}
+							>
+								<span class="flex justify-between text-sm">
+									{getDay(feiertag.date)}. {getWeekday(feiertag.date)}
+									<span aria-hidden="true">↗</span>
+								</span>
+								<span class="text-lg/6 text-feiertag">{feiertag.title}</span>
+							</a>
+						</li>
+					{:else}
+						<li class="border-t border-line p-2">Keine Feiertage</li>
+					{/each}
+				</ul>
+			</div>
+
+			<!-- Sits in the right margin on wide screens, below the calendar on small ones. -->
+			<div
+				class="border-y border-line bg-page p-2 text-sm lg:absolute lg:top-0 lg:left-full lg:ml-px lg:w-43 lg:border lg:border-l-0 lg:border-rail"
+			>
+				<h2 class="text-muted">Bundesland</h2>
+				<div class="mb-3" aria-live="polite">
+					<p class="text-bright lg:text-xs">
+						{regions.find(({ code }) => code === region)?.name ?? 'Stadt Augsburg'}
+					</p>
+					<p class="text-feiertag lg:text-xs">{yearFeiertage.length} Feiertage in {year}</p>
+				</div>
+				<div class="grid grid-cols-5 gap-px">
+					{#each regions as { code, name, row, column } (code)}
+						{const count = $derived(getFeiertage(year, code).length)}
+						<button
+							class="group h-12 cursor-pointer leading-tight ring-1 ring-line hover:bg-rail aria-pressed:bg-bright aria-pressed:text-page lg:h-10"
+							style:grid-row={row}
+							style:grid-column={column}
+							title={name}
+							aria-label="{name}, Feiertage: {count}"
+							aria-pressed={code === region}
+							onclick={() => (region = code)}
+						>
+							{code}
+							<span class="block text-xs text-feiertag group-aria-pressed:text-page">{count}</span>
+						</button>
+					{/each}
+				</div>
+				<button
+					class="group mt-3 h-10 w-full cursor-pointer ring-1 ring-line hover:bg-rail aria-pressed:bg-bright aria-pressed:text-page lg:h-8"
+					aria-pressed={region === 'AUGSBURG'}
+					onclick={() => (region = 'AUGSBURG')}
+				>
+					Stadt Augsburg
+					<span class="text-xs text-feiertag group-aria-pressed:text-page"
+						>{getFeiertage(year, 'AUGSBURG').length}</span
+					>
+				</button>
+			</div>
+		</div>
+	</main>
+</div>

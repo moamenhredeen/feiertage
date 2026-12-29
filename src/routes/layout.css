@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+@import '@fontsource/iosevka/latin-200.css';
+@import '@fontsource/iosevka/latin-400.css';
+
+@theme {
+	--font-mono: 'Iosevka', ui-monospace, monospace;
+	--color-page: #101414;
+	--color-text: #c7cccb;
+	--color-bright: #dee4e3;
+	--color-muted: #8a8f8e;
+	--color-line: #262a2a;
+	--color-rail: #333737;
+	--color-feiertag: #ec7d71;
+}
+
+html {
+	color-scheme: dark;
+	background: var(--color-page);
+	color: var(--color-text);
+	font-family: var(--font-mono);
+}
+
+/* Diagonal stripes in the page margins. */
+.hatch {
+	background: repeating-linear-gradient(-45deg, transparent 0 6px, #c7cccb0f 6px 7px);
+}
+
+/* Lines above and below an element that run across the whole page. */
+.rule {
+	border-block: 1px solid transparent;
+	border-image: conic-gradient(var(--color-line) 0 0) 1 / 1px 0 / 0 100vw;
+}
