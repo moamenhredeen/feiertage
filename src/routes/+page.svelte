@@ -38,6 +38,7 @@
 	let year = $state(new Date().getFullYear());
 	let month = $state(new Date().getMonth()); // 0 = Januar
 	let hoveredDate = $state('');
+	let theme = $state(document.documentElement.dataset.theme); // set in app.html
 
 	let emptyDays = $derived((new Date(year, month, 1).getDay() + 6) % 7);
 	let daysInMonth = $derived(new Date(year, month + 1, 0).getDate());
@@ -83,6 +84,12 @@
 	function goToToday() {
 		year = new Date().getFullYear();
 		month = new Date().getMonth();
+	}
+
+	function toggleTheme() {
+		theme = theme === 'light' ? 'dark' : 'light';
+		document.documentElement.dataset.theme = theme;
+		localStorage.setItem('theme', theme);
 	}
 
 	/** @param {KeyboardEvent} event */
@@ -155,7 +162,11 @@
 					aria-label="Nächstes Jahr"
 					onclick={() => year++}>→</button
 				>
-				<span class="col-span-2 bg-page"></span>
+				<button
+					class="col-span-2 cursor-pointer bg-page py-2 hover:bg-rail"
+					aria-label={theme === 'light' ? 'Dunkles Design' : 'Helles Design'}
+					onclick={toggleTheme}>{theme === 'light' ? 'Dunkel' : 'Hell'}</button
+				>
 
 				{#each months as monthName, index (monthName)}
 					{const count = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === index).length)}

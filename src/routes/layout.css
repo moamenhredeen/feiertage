@@ -10,7 +10,20 @@
 	--color-muted: #8a8f8e;
 	--color-line: #262a2a;
 	--color-rail: #333737;
-	--color-feiertag: #ec7d71;
+	--color-feiertag: #ffcc00; /* gold of the German flag */
+	--color-hatch: #c7cccb0f;
+}
+
+html[data-theme='light'] {
+	color-scheme: light;
+	--color-page: #fafbfa;
+	--color-text: #333838;
+	--color-bright: #101414;
+	--color-muted: #5f6564;
+	--color-line: #dde0df;
+	--color-rail: #d0d4d3;
+	--color-feiertag: #b3261e;
+	--color-hatch: #10141412;
 }
 
 html {
@@ -22,7 +35,7 @@ html {
 
 /* Diagonal stripes in the page margins. */
 .hatch {
-	background: repeating-linear-gradient(-45deg, transparent 0 6px, #c7cccb0f 6px 7px);
+	background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--color-hatch) 6px 7px);
 }
 
 /* Lines above and below an element that run across the whole page. */
