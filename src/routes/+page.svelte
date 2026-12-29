@@ -32,11 +32,13 @@
 	// Rules for earlier years are not fully covered.
 	const firstYear = 2017;
 
+	const today = new Date();
+
 	let region = $state(
 		/** @type {import('feiertagejs').Region} */ (localStorage.getItem('region') ?? 'BW')
 	);
-	let year = $state(new Date().getFullYear());
-	let month = $state(new Date().getMonth()); // 0 = Januar
+	let year = $state(today.getFullYear());
+	let month = $state(today.getMonth()); // 0 = Januar
 	let hoveredDate = $state('');
 	let theme = $state(document.documentElement.dataset.theme); // set in app.html
 
@@ -45,6 +47,15 @@
 	let regionName = $derived(regions.find(({ code }) => code === region)?.name ?? 'Stadt Augsburg');
 	let yearFeiertage = $derived(getFeiertage(year, region));
 	let feiertage = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === month));
+
+	let nextFeiertag = $derived.by(() => {
+		const now = new Date();
+		const upcoming = [
+			...getFeiertage(now.getFullYear(), region),
+			...getFeiertage(now.getFullYear() + 1, region)
+		];
+		return upcoming.find(({ date }) => new Date(`${date}T00:00`) > now);
+	});
 
 	$effect(() => localStorage.setItem('region', region));
 
@@ -82,9 +93,10 @@
 		}
 	}
 
-	function goToToday() {
-		year = new Date().getFullYear();
-		month = new Date().getMonth();
+	/** @param {Date} date */
+	function goTo(date) {
+		year = date.getFullYear();
+		month = date.getMonth();
 	}
 
 	function toggleTheme() {
@@ -111,6 +123,25 @@
 <main
 	class="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-4 py-4 lg:px-0"
 >
+	<button
+		class="absolute top-2 right-2 cursor-pointer p-2.5 text-muted hover:text-bright"
+		aria-label={theme === 'light' ? 'Dunkles Design' : 'Helles Design'}
+		onclick={toggleTheme}
+	>
+		<svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+			{#if theme === 'light'}
+				<!-- Moon -->
+				<path d="M16.5 11.5a7 7 0 1 1-8-8 5.5 5.5 0 0 0 8 8z" />
+			{:else}
+				<!-- Sun -->
+				<circle cx="10" cy="10" r="3.5" />
+				<path
+					d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"
+				/>
+			{/if}
+		</svg>
+	</button>
+
 	<h1 class="mb-6 text-center text-xl text-bright" aria-live="polite">
 		<span class="block sm:inline">{regionName}</span>
 		<span class="hidden text-muted sm:inline">·</span>
@@ -128,14 +159,19 @@
 			{#each { length: 42 }, index}
 				{const day = $derived(index - emptyDays + 1)}
 				{const isWeekend = $derived(index % 7 >= 5)}
+				{const isToday = $derived(
+					day === today.getDate() && month === today.getMonth() && year === today.getFullYear()
+				)}
 				{const feiertag = $derived(feiertage.find(({ date }) => getDay(date) === day))}
 				{#if feiertag}
 					<a
 						class={[
 							'flex aspect-square items-center justify-center text-2xl font-extralight text-feiertag sm:text-4xl lg:aspect-6/5',
 							feiertag.date === hoveredDate ? 'bg-rail' : 'bg-page',
-							isWeekend && 'weekend'
+							isWeekend && 'weekend',
+							isToday && 'ring-1 ring-bright ring-inset'
 						]}
+						aria-current={isToday ? 'date' : undefined}
 						href={wikipedia[feiertag.name]}
 						target="_blank"
 						aria-label="{day}. {months[month]}: {feiertag.title}"
@@ -146,8 +182,10 @@
 					<span
 						class={[
 							'flex aspect-square items-center justify-center bg-page text-2xl font-extralight sm:text-4xl lg:aspect-6/5',
-							isWeekend && 'weekend'
+							isWeekend && 'weekend',
+							isToday && 'ring-1 ring-bright ring-inset'
 						]}
+						aria-current={isToday ? 'date' : undefined}
 					>
 						{day >= 1 && day <= daysInMonth ? day : ''}
 					</span>
@@ -156,11 +194,8 @@
 		</div>
 
 		<div class="grid grid-cols-12 gap-px border border-line bg-line text-center">
-			<button class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line" onclick={goToToday}>
-				Heute
-			</button>
 			<button
-				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line disabled:cursor-default disabled:text-rail disabled:hover:bg-page"
+				class="col-span-3 cursor-pointer bg-page py-2 hover:bg-line disabled:cursor-default disabled:text-rail disabled:hover:bg-page"
 				aria-label="Vorheriges Jahr"
 				disabled={year === firstYear}
 				onclick={() => year--}
@@ -169,9 +204,9 @@
 					<path d="M12.5 4 6.5 10l6 6" stroke-width="1.5" />
 				</svg>
 			</button>
-			<span class="col-span-4 bg-page py-2 text-bright">{year}</span>
+			<span class="col-span-6 bg-page py-2 text-bright">{year}</span>
 			<button
-				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line"
+				class="col-span-3 cursor-pointer bg-page py-2 hover:bg-line"
 				aria-label="Nächstes Jahr"
 				onclick={() => year++}
 			>
@@ -179,11 +214,6 @@
 					<path d="M7.5 4l6 6-6 6" stroke-width="1.5" />
 				</svg>
 			</button>
-			<button
-				class="col-span-2 cursor-pointer bg-page py-2 hover:bg-line"
-				aria-label={theme === 'light' ? 'Dunkles Design' : 'Helles Design'}
-				onclick={toggleTheme}>{theme === 'light' ? 'Dunkel' : 'Hell'}</button
-			>
 
 			{#each months as monthName, index (monthName)}
 				{const hasFeiertag = $derived(yearFeiertage.some(({ date }) => getMonth(date) === index))}
@@ -197,6 +227,27 @@
 					<span class="size-1.5 rounded-full {hasFeiertag ? 'bg-feiertag' : ''}"></span>
 				</button>
 			{/each}
+		</div>
+
+		<!-- Shortcuts: in the right margin on wide screens, below the months on small ones. -->
+		<div
+			class="grid gap-px text-sm lg:absolute lg:bottom-0 lg:left-full lg:ml-2 lg:w-40 lg:px-2 xl:ml-4 xl:w-43"
+		>
+			{#if nextFeiertag}
+				{const date = $derived(new Date(`${nextFeiertag.date}T00:00`))}
+				<button
+					class="cursor-pointer p-2 text-left ring-1 ring-line hover:bg-line"
+					onclick={() => goTo(date)}
+				>
+					<span class="block text-muted">Nächster Feiertag</span>
+					<span class="block text-feiertag">{nextFeiertag.title}</span>
+					{date.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}
+				</button>
+			{/if}
+			<button
+				class="cursor-pointer py-2 ring-1 ring-line hover:bg-line"
+				onclick={() => goTo(new Date())}>Heute</button
+			>
 		</div>
 
 		<!-- Sits in the left margin on wide screens, below the months on small ones. -->

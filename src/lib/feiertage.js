@@ -22,5 +22,5 @@ export function getFeiertage(year, region) {
 		feiertage.push(...berlinExtras.filter((extra) => extra.date.startsWith(`${year}-`)));
 	}
 
-	return feiertage;
+	return feiertage.sort((a, b) => a.date.localeCompare(b.date));
 }
