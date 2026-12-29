@@ -7,6 +7,7 @@ A monthly calendar of the public holidays in Germany, for every Bundesland.
 - Jump to the current month or to the next holiday.
 - Find Brückentage: workdays between two free days, with the length of the break you get.
 - Click a holiday to read about it on the German Wikipedia.
+- Share or bookmark a view: the address contains the Bundesland and month, e.g. `?land=BY&monat=2027-05`.
 - Light and dark theme. The first visit follows the system setting.
 - Use the left and right arrow keys to change the month.
 

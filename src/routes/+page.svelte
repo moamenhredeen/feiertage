@@ -1,4 +1,5 @@
 <script>
+	import { pushState } from '$app/navigation';
 	import { getBrueckentage, getFeiertage } from '#lib/feiertage.js';
 	import { wikipedia } from '#lib/wikipedia.js';
 
@@ -34,11 +35,9 @@
 
 	const today = new Date();
 
-	let region = $state(
-		/** @type {import('feiertagejs').Region} */ (localStorage.getItem('region') ?? 'BW')
-	);
-	let year = $state(today.getFullYear());
-	let month = $state(today.getMonth()); // 0 = Januar
+	const savedRegion = localStorage.getItem('region') ?? 'BW';
+
+	let { region, year, month } = $state(readUrl()); // month: 0 = Januar
 	let hoveredDate = $state('');
 	let theme = $state(document.documentElement.dataset.theme); // set in app.html
 
@@ -61,7 +60,38 @@
 		return upcoming.find(({ date }) => new Date(`${date}T00:00`) > now);
 	});
 
-	$effect(() => localStorage.setItem('region', region));
+	// Keep the view in the address, so it can be shared and the back button works.
+	// The delay turns quick flipping through months into a single history entry.
+	$effect(() => {
+		const view = { region, year, month };
+		const timer = setTimeout(() => {
+			if (JSON.stringify(view) === JSON.stringify(readUrl())) return;
+			pushState(`?land=${region}&monat=${year}-${String(month + 1).padStart(2, '0')}`, {});
+			localStorage.setItem('region', region);
+		}, 300);
+		return () => clearTimeout(timer);
+	});
+
+	/** Reads e.g. ?land=BY&monat=2027-05. Missing or invalid values fall back to the defaults. */
+	function readUrl() {
+		const params = new URLSearchParams(location.search);
+		const isRegion = (/** @type {string | null} */ land) =>
+			land === 'AUGSBURG' || regions.some(({ code }) => code === land);
+		const land = [params.get('land'), savedRegion].find(isRegion) ?? 'BW';
+		const [, urlYear, urlMonth] =
+			params.get('monat')?.match(/^(\d{4})-(0[1-9]|1[0-2])$/)?.map(Number) ?? [];
+		const isValid = urlYear >= firstYear;
+
+		return {
+			region: /** @type {import('feiertagejs').Region} */ (land),
+			year: isValid ? urlYear : today.getFullYear(),
+			month: isValid ? urlMonth - 1 : today.getMonth()
+		};
+	}
+
+	function handlePopstate() {
+		({ region, year, month } = readUrl());
+	}
 
 	/** @param {string} date */
 	function getMonth(date) {
@@ -118,7 +148,7 @@
 	}
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} onpopstate={handlePopstate} />
 
 <svelte:head>
 	<title>Feiertage {months[month]} {year}</title>
