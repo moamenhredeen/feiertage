@@ -169,15 +169,15 @@
 				>
 
 				{#each months as monthName, index (monthName)}
-					{const count = $derived(yearFeiertage.filter(({ date }) => getMonth(date) === index).length)}
+					{const hasFeiertag = $derived(yearFeiertage.some(({ date }) => getMonth(date) === index))}
 					<button
-						class="group col-span-2 cursor-pointer bg-page py-1.5 hover:bg-rail aria-pressed:bg-bright aria-pressed:text-page sm:col-span-1"
-						aria-label="{monthName}, Feiertage: {count}"
+						class="col-span-2 flex cursor-pointer flex-col items-center gap-1 bg-page py-2 hover:bg-rail aria-pressed:bg-bright aria-pressed:text-page sm:col-span-1"
+						aria-label="{monthName}, {hasFeiertag ? 'mit' : 'ohne'} Feiertag"
 						aria-pressed={index === month}
 						onclick={() => (month = index)}
 					>
 						{monthName.slice(0, 3)}
-						<span class="block h-5 text-sm text-feiertag group-aria-pressed:text-page">{count || ''}</span>
+						<span class="size-1.5 rounded-full {hasFeiertag ? 'bg-feiertag' : ''}"></span>
 					</button>
 				{/each}
 			</div>

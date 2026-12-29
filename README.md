@@ -3,7 +3,7 @@
 A monthly calendar of the public holidays in Germany, for every Bundesland.
 
 - Pick a Bundesland on a small tile map of Germany. The city of Augsburg has its own entry because of the Friedensfest.
-- See how many holidays each Bundesland and each month has.
+- See how many holidays each Bundesland has, and which months have any.
 - Click a holiday to read about it on the German Wikipedia.
 - Light and dark theme. The first visit follows the system setting.
 - Use the left and right arrow keys to change the month.
